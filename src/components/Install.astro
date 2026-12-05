@@ -1,0 +1,211 @@
+---
+import Icon from './Icon.astro';
+import { INSTALL_OPTIONS } from '../lib/site';
+---
+
+<section class="install" id="install">
+  <div class="shell">
+    <header class="section-head">
+      <p class="section-kicker">Get running</p>
+      <h2>Install in one command</h2>
+      <p class="section-lede">
+        Packages are signed and built from the same release. Prefer a portable build? The ZIP and
+        AppImage need no installer at all.
+      </p>
+    </header>
+
+    <div class="install-panel">
+      {
+        INSTALL_OPTIONS.map((option) => (
+          <div class="install-row">
+            <div class="install-meta">
+              <span class="platform">{option.platform}</span>
+              <strong>{option.label}</strong>
+              <p>{option.note}</p>
+            </div>
+
+            <div class="cmd">
+              <code>{option.command}</code>
+              <button type="button" class="copy" data-copy={option.command} aria-label={`Copy the ${option.label} command`}>
+                <Icon name="copy" size={15} />
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
+
+            <a class="install-link" href={option.href} rel="noopener">
+              {option.linkLabel}
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-copy]');
+
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      const command = button.dataset.copy ?? '';
+      const label = button.querySelector<HTMLElement>('.copy-label');
+
+      try {
+        await navigator.clipboard.writeText(command);
+      } catch {
+        // Clipboard permission can be denied; the command stays selectable.
+      }
+
+      button.classList.add('copied');
+      if (label) label.textContent = 'Copied';
+
+      window.setTimeout(() => {
+        button.classList.remove('copied');
+        if (label) label.textContent = 'Copy';
+      }, 1600);
+    });
+  }
+</script>
+
+<style>
+  .install {
+    padding-block: 3.5rem 2rem;
+  }
+
+  .section-kicker {
+    font-size: 0.74rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .section-head {
+    max-width: 44rem;
+  }
+
+  .section-head h2 {
+    margin-top: 0.7rem;
+    font-size: clamp(1.85rem, 3.6vw, 2.6rem);
+  }
+
+  .section-lede {
+    margin-top: 0.9rem;
+    color: var(--text-dim);
+    font-size: 1rem;
+  }
+
+  .install-panel {
+    margin-top: 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(22, 22, 34, 0.9), rgba(12, 12, 20, 0.9));
+    overflow: hidden;
+  }
+
+  .install-row {
+    display: grid;
+    gap: 1rem;
+    padding: 1.35rem 1.4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .install-row:first-child {
+    border-top: 0;
+  }
+
+  .install-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .install-meta .platform {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .install-meta strong {
+    font-size: 0.98rem;
+    color: #fff;
+  }
+
+  .install-meta p {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .cmd {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.55rem 0.6rem 0.55rem 0.85rem;
+    border-radius: 0.7rem;
+    border: 1px solid var(--border);
+    background: #08080d;
+  }
+
+  .cmd code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-size: 0.82rem;
+    color: #cfe9ff;
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-dim);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+  }
+
+  .copy:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .copy.copied {
+    color: #8af0b4;
+    border-color: rgba(110, 231, 160, 0.45);
+    background: rgba(110, 231, 160, 0.08);
+  }
+
+  .install-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #9be9ff;
+  }
+
+  .install-link:hover {
+    color: #d5f6ff;
+  }
+
+  @media (min-width: 900px) {
+    .install-row {
+      grid-template-columns: 15rem minmax(0, 1fr) 8.5rem;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .install-link {
+      justify-self: end;
+    }
+  }
+</style>

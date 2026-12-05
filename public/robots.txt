@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://openroms.github.io/sitemap-index.xml

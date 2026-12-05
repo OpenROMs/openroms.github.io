@@ -1,0 +1,185 @@
+---
+import Icon from './Icon.astro';
+import logo from '../assets/logo.svg';
+import { SITE } from '../lib/site';
+
+const columns = [
+  {
+    heading: 'Product',
+    links: [
+      { label: 'Download OpenROM', href: SITE.download },
+      { label: 'Marketplace', href: SITE.marketplace },
+      { label: 'Documentation', href: SITE.docs },
+      { label: 'Release notes', href: SITE.releases },
+    ],
+  },
+  {
+    heading: 'Ecosystem',
+    links: [
+      { label: 'Plugins (.orplug)', href: `${SITE.docs}ecosystem/plugins/` },
+      { label: 'Themes (.orskin v2)', href: `${SITE.docs}ecosystem/themes/` },
+      { label: 'CLI reference', href: `${SITE.docs}cli/reference/` },
+      { label: 'Publish an extension', href: `${SITE.marketplace}publish` },
+    ],
+  },
+  {
+    heading: 'Community',
+    links: [
+      { label: 'GitHub', href: SITE.github },
+      { label: 'Discord', href: SITE.discord },
+      { label: 'Contributing', href: `${SITE.docs}project/contributing/` },
+      { label: 'Translations', href: `${SITE.docs}project/translations/` },
+    ],
+  },
+];
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="shell footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        <img src={logo.src} width="30" height="30" alt="" />
+        <span>OpenROM</span>
+      </a>
+      <p class="footer-tagline">
+        {SITE.tagline} — offline, private and cross-platform.
+      </p>
+      <div class="footer-social">
+        <a href={SITE.github} rel="noopener" aria-label="GitHub">
+          <Icon name="github" size={18} />
+        </a>
+        <a href={SITE.discord} rel="noopener" aria-label="Discord">
+          <Icon name="discord" size={18} />
+        </a>
+      </div>
+    </div>
+
+    {
+      columns.map((column) => (
+        <div class="footer-col">
+          <h2>{column.heading}</h2>
+          <ul>
+            {column.links.map((link) => (
+              <li>
+                <a href={link.href} rel={link.href.startsWith('http') ? 'noopener' : undefined}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="shell footer-bottom">
+    <p>© {year} OpenROM contributors. Site code MIT, documentation CC BY-SA 4.0.</p>
+    <p class="footer-note">
+      OpenROM is an independent preservation project, not affiliated with any console
+      manufacturer.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(13, 13, 21, 0.4), rgba(10, 10, 15, 1));
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 3.5rem 2.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  .footer-brand .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    color: #fff;
+  }
+
+  .footer-tagline {
+    margin-top: 0.9rem;
+    max-width: 20rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+  }
+
+  .footer-social a {
+    display: grid;
+    place-items: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+
+  .footer-social a:hover {
+    color: #fff;
+    border-color: var(--border-strong);
+  }
+
+  .footer-col h2 {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .footer-col a {
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    transition: color 150ms ease;
+  }
+
+  .footer-col a:hover {
+    color: #fff;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 1.5rem 2.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .footer-note {
+    max-width: 34rem;
+  }
+
+  @media (min-width: 720px) {
+    .footer-grid {
+      grid-template-columns: 1.4fr repeat(3, 1fr);
+    }
+  }
+</style>

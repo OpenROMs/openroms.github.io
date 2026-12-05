@@ -1,0 +1,222 @@
+---
+import logo from '../assets/logo.svg';
+import Icon from './Icon.astro';
+import { NAV_LINKS, SITE } from '../lib/site';
+---
+
+<header class="nav">
+  <div class="shell nav-inner">
+    <a class="brand" href="/" aria-label="OpenROM home">
+      <img class="brand-mark" src={logo.src} width="34" height="34" alt="" />
+      <span class="brand-text">
+        <strong>OpenROM</strong>
+        <em>PROJECT</em>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      {
+        NAV_LINKS.map((link) => (
+          <a
+            href={link.href}
+            class:list={['nav-link', { active: !link.external && Astro.url.pathname === '/' }]}
+            {...(link.external ? { rel: 'noopener' } : {})}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+      <a class="nav-link" href={SITE.github} rel="noopener">GitHub</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a class="icon-btn" href={SITE.github} aria-label="OpenROM on GitHub" rel="noopener">
+        <Icon name="github" size={19} />
+      </a>
+      <a class="btn btn-primary nav-cta" href={SITE.download}>
+        <Icon name="download" size={17} />
+        Download
+      </a>
+
+      <details class="nav-menu">
+        <summary aria-label="Open menu">
+          <Icon name="menu" size={20} />
+        </summary>
+        <div class="nav-menu-panel">
+          {
+            NAV_LINKS.map((link) => (
+              <a href={link.href} rel={link.external ? 'noopener' : undefined}>
+                {link.label}
+              </a>
+            ))
+          }
+          <a href={SITE.github} rel="noopener">GitHub</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10, 10, 15, 0.82);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 4.25rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    filter: drop-shadow(0 0 14px rgba(233, 69, 96, 0.35));
+  }
+
+  .brand-text {
+    display: none;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .brand-text strong {
+    font-family: var(--font-heading);
+    font-size: 1.02rem;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+
+  .brand-text em {
+    font-style: normal;
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    margin-top: 0.28rem;
+  }
+
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline: auto;
+  }
+
+  .nav-link {
+    padding: 0.45rem 0.75rem;
+    border-radius: 0.6rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    transition: color 150ms ease, background 150ms ease;
+  }
+
+  .nav-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-left: auto;
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+  }
+
+  .icon-btn:hover {
+    color: #fff;
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .nav-cta {
+    display: none;
+    height: 2.55rem;
+    font-size: 0.88rem;
+    padding-inline: 0.95rem;
+  }
+
+  .nav-menu {
+    position: relative;
+  }
+
+  .nav-menu summary {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .nav-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-menu-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.6rem);
+    display: grid;
+    min-width: 11rem;
+    padding: 0.4rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--border-strong);
+    background: #101019;
+    box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.95);
+  }
+
+  .nav-menu-panel a {
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+  }
+
+  .nav-menu-panel a:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
+
+  @media (min-width: 900px) {
+    .brand-text,
+    .nav-links,
+    .nav-cta {
+      display: flex;
+    }
+
+    .nav-menu {
+      display: none;
+    }
+  }
+</style>

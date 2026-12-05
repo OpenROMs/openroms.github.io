@@ -1,0 +1,22 @@
+{
+  "name": "openroms-website",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official OpenROM website — the universal retro gaming toolkit.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.3"
+  }
+}

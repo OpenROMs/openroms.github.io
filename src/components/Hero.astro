@@ -1,0 +1,266 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../lib/site';
+
+const stats = [
+  { value: '12+', label: 'disc formats' },
+  { value: '11', label: 'patch formats' },
+  { value: '100%', label: 'offline' },
+];
+
+const chips = ['CHD', 'RVZ', 'CSO', 'IPS', '1G1R'];
+---
+
+<section class="hero ambient">
+  <div class="shell hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">
+        <span class="dot"></span>
+        Open source · Windows · macOS · Linux
+      </span>
+
+      <h1>
+        Universal <span class="gradient-text">Retro Gaming</span> Toolkit
+      </h1>
+
+      <p class="hero-lede">
+        Convert, patch, audit and organise your ROM library in one desktop app — and script
+        every job from the same engine. No uploads, no accounts, nothing leaves your machine.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={SITE.download}>
+          <Icon name="download" size={18} />
+          Download OpenROM
+        </a>
+        <a class="btn btn-secondary" href={SITE.marketplace}>
+          <Icon name="store" size={18} />
+          Explore Marketplace
+        </a>
+        <a class="btn btn-ghost" href={SITE.docs}>
+          <Icon name="book" size={18} />
+          Read Docs
+        </a>
+      </div>
+
+      <ul class="hero-stats">
+        {
+          stats.map((stat) => (
+            <li>
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="hero-art">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hex-frame">
+        <img
+          src="/images/romeo-logo.png"
+          width="512"
+          height="512"
+          alt="ROMeo, the OpenROM mascot: a cheerful game cartridge character"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+      {
+        chips.map((chip, index) => (
+          <span class:list={['chip', `chip-${index + 1}`]} aria-hidden="true">
+            {chip}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: 4.5rem 1.5rem;
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: 3.5rem;
+    align-items: center;
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy h1 {
+    margin-top: 1.4rem;
+    font-size: clamp(2.5rem, 6.4vw, 4.15rem);
+    max-width: 15ch;
+  }
+
+  .hero-lede {
+    margin-top: 1.25rem;
+    max-width: 34rem;
+    font-size: 1.06rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 2rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.2rem;
+    margin: 2.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero-stats li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .hero-stats strong {
+    font-family: var(--font-heading);
+    font-size: 1.45rem;
+    color: #fff;
+  }
+
+  .hero-stats span {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- Mascot ---------- */
+
+  .hero-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 20rem;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 26rem;
+    height: 26rem;
+    max-width: 90vw;
+    border-radius: 999px;
+    background:
+      radial-gradient(closest-side, rgba(233, 69, 96, 0.28), transparent 70%),
+      radial-gradient(closest-side, rgba(155, 89, 255, 0.22), transparent 75%);
+    filter: blur(18px);
+  }
+
+  .hex-frame {
+    position: relative;
+    width: min(21rem, 74vw);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    clip-path: polygon(50% 2%, 93% 25%, 93% 75%, 50% 98%, 7% 75%, 7% 25%);
+    background: linear-gradient(150deg, rgba(233, 69, 96, 0.85), rgba(155, 89, 255, 0.75) 55%, rgba(0, 212, 255, 0.8));
+    padding: 2px;
+    animation: bob 7s ease-in-out infinite;
+  }
+
+  .hex-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: inherit;
+    background: #0b0b12;
+  }
+
+  .hex-frame img {
+    position: relative;
+    width: 88%;
+    height: 88%;
+    object-fit: contain;
+    filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+  }
+
+  .chip {
+    position: absolute;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(16, 16, 25, 0.9);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.9);
+    animation: bob 6s ease-in-out infinite;
+  }
+
+  .chip-1 {
+    top: 8%;
+    left: 4%;
+    color: #ffb3c0;
+    border-color: rgba(233, 69, 96, 0.4);
+    animation-delay: -1.2s;
+  }
+
+  .chip-2 {
+    top: 22%;
+    right: 2%;
+    color: #c7b3ff;
+    border-color: rgba(155, 89, 255, 0.4);
+    animation-delay: -2.6s;
+  }
+
+  .chip-3 {
+    bottom: 26%;
+    left: 0;
+    color: #9be9ff;
+    border-color: rgba(0, 212, 255, 0.35);
+    animation-delay: -3.4s;
+  }
+
+  .chip-4 {
+    bottom: 10%;
+    right: 8%;
+    color: #ffd9a0;
+    border-color: rgba(255, 196, 120, 0.35);
+    animation-delay: -4.1s;
+  }
+
+  .chip-5 {
+    top: 48%;
+    right: -2%;
+    color: #b7f7cf;
+    border-color: rgba(110, 231, 160, 0.35);
+    animation-delay: -5.3s;
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(-6px);
+    }
+
+    50% {
+      transform: translateY(6px);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .hero {
+      padding-block: 5.5rem 2rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 2rem;
+    }
+  }
+</style>
