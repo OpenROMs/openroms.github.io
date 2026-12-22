@@ -5,22 +5,22 @@ export const SITE = {
   tagline: 'Universal Retro Gaming Toolkit',
   description:
     'OpenROM converts, patches, audits and organises ROM libraries — offline, private and cross-platform. One toolkit for every retro gaming job.',
-  url: 'https://openroms.github.io',
+  url: 'https://openrom.dpdns.org',
   github: 'https://github.com/M5Devs/OpenROM',
   discord: 'https://discord.gg/FYEjpcFYXc',
-  docs: 'https://openroms.github.io/Docs/',
-  marketplace: 'https://openrom-store.pages.dev/',
-  download: 'https://openrom-store.pages.dev/download',
+  docs: 'https://docs.openrom.dpdns.org/',
+  marketplace: 'https://store.openrom.dpdns.org/',
+  download: 'https://store.openrom.dpdns.org/download',
   releases: 'https://github.com/M5Devs/OpenROM/releases/latest',
 } as const;
 
 /** Store redirects resolve the newest release asset at request time. */
 export const DOWNLOADS = {
-  windowsSetup: 'https://openrom-store.pages.dev/dl/windows-setup',
-  windowsPortable: 'https://openrom-store.pages.dev/dl/windows-portable',
-  linuxAppImage: 'https://openrom-store.pages.dev/dl/linux-appimage',
-  flatpak: 'https://openrom-store.pages.dev/dl/flatpak',
-  macos: 'https://openrom-store.pages.dev/dl/macos-arm64',
+  windowsSetup: 'https://store.openrom.dpdns.org/dl/windows-setup',
+  windowsPortable: 'https://store.openrom.dpdns.org/dl/windows-portable',
+  linuxAppImage: 'https://store.openrom.dpdns.org/dl/linux-appimage',
+  flatpak: 'https://store.openrom.dpdns.org/dl/flatpak',
+  macos: 'https://store.openrom.dpdns.org/dl/macos-arm64',
 } as const;
 
 export const NAV_LINKS = [

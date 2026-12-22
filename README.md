@@ -1,15 +1,15 @@
-# openroms.github.io
+# OpenROM website
 
-The official OpenROM website — [openroms.github.io](https://openroms.github.io/) — built with
+The official OpenROM website — [openrom.dpdns.org](https://openrom.dpdns.org/) — built with
 Astro and TypeScript.
 
 It is the front door of the OpenROM ecosystem and links to the two sites that carry the detail:
 
 | Site | URL |
 | --- | --- |
-| Marketplace | <https://openrom-store.pages.dev/> |
-| Documentation | <https://openroms.github.io/Docs/> |
-| Downloads | <https://openrom-store.pages.dev/download> |
+| Marketplace | <https://store.openrom.dpdns.org/> |
+| Documentation | <https://docs.openrom.dpdns.org/> |
+| Downloads | <https://store.openrom.dpdns.org/download> |
 
 ## Development
 
