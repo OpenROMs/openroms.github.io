@@ -18,9 +18,15 @@ export const SITE = {
 export const DOWNLOADS = {
   windowsSetup: 'https://store.openrom.dpdns.org/dl/windows-setup',
   windowsPortable: 'https://store.openrom.dpdns.org/dl/windows-portable',
+  windowsMsix: 'https://store.openrom.dpdns.org/dl/windows-msix',
+  windowsCore: 'https://store.openrom.dpdns.org/dl/windows-core',
   linuxAppImage: 'https://store.openrom.dpdns.org/dl/linux-appimage',
+  linuxCore: 'https://store.openrom.dpdns.org/dl/linux-core',
+  linuxCoreArm64: 'https://store.openrom.dpdns.org/dl/linux-core-arm64',
   flatpak: 'https://store.openrom.dpdns.org/dl/flatpak',
   macos: 'https://store.openrom.dpdns.org/dl/macos-arm64',
+  macosCoreArm64: 'https://store.openrom.dpdns.org/dl/macos-core-arm64',
+  macosCoreX64: 'https://store.openrom.dpdns.org/dl/macos-core-x86_64',
 } as const;
 
 export const NAV_LINKS = [
@@ -95,9 +101,9 @@ export const FEATURES: Feature[] = [
   },
   {
     icon: 'terminal',
-    title: 'Headless openrom-core CLI',
+    title: 'Headless openrom CLI',
     body: 'Every conversion, audit and patch is available from the command line, so servers, NAS boxes and CI pipelines can run the same engine the GUI uses.',
-    tags: ['openrom-core', 'scripts', 'CI'],
+    tags: ['openrom', 'C++17', 'scripts', 'CI'],
   },
 ];
 
@@ -117,7 +123,7 @@ export const INSTALL_OPTIONS: InstallOption[] = [
     platform: 'Windows',
     label: 'Winget',
     command: 'winget install M5Dev.OpenROM',
-    note: 'Signed installer, upgrades in place with winget upgrade.',
+    note: 'NSIS installer, upgrades in place with winget upgrade. An unsigned MSIX is also available for Store submission.',
     href: DOWNLOADS.windowsPortable,
     linkLabel: 'Portable ZIP',
   },
