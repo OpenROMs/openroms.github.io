@@ -8,12 +8,14 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  keywords?: string;
 }
 
 const {
-  title = `${SITE.name} — ${SITE.tagline}`,
+  title = 'OpenROM — ISO to CHD, RVZ Converter & MAME CHD Auditor',
   description = SITE.description,
-  image = '/images/romeo-banner.png',
+  image = SITE.ogImage,
+  keywords = 'OpenROM, chdman GUI, ISO to CHD, RVZ converter, ROM patcher, MAME CHD auditor, CSO, ZSO, BIN CUE, ROM manager',
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -27,6 +29,8 @@ const ogImage = new URL(image, SITE.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#0a0a0f" />
     <meta name="color-scheme" content="dark" />
@@ -40,11 +44,16 @@ const ogImage = new URL(image, SITE.url).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content="ROMeo, the OpenROM mascot" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta property="og:image:alt" content="OpenROM converter showing a ROM card and conversion queue" />
+    <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="OpenROM converter showing a ROM card and conversion queue" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

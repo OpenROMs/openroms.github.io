@@ -1,0 +1,878 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../lib/site';
+
+const STORE_DL = 'https://store.openrom.dpdns.org/dl';
+const version = SITE.latestVersion;
+
+const assets = {
+  'windows-msix': {
+    name: 'OpenROM-v5.3.0-x64.msix',
+    size: 31594768,
+    sha: '286d8d577eb635b2d9e37f4d20971b451b30487669c3193de4beb26b9fcdc001',
+  },
+  'windows-setup': {
+    name: 'OpenROM-v5.3.0-Setup.exe',
+    size: 23403971,
+    sha: '49921e7d6f4e6a05ebea616124c4bb93135486dc2d7c3ab863bcee5d12fef35f',
+  },
+  'windows-portable': {
+    name: 'OpenROM-v5.3.0_Windows_Portable.zip',
+    size: 31590575,
+    sha: 'cc172d4581a877b8ff1021f4cbe29bfb0e0a01ef589f5768064f4626889838d3',
+  },
+  'windows-core': {
+    name: 'OpenROM-Core-v5.3.0_Windows_x86_64.zip',
+    size: 7576563,
+    sha: '30156ab5f5c686ca7928cca77af65f150df909773e2d6f18fe3ac3ca51cfb657',
+  },
+  flatpak: {
+    name: 'OpenROM-v5.3.0.flatpak',
+    size: 5406248,
+    sha: '51a200dd968aa68b9249be52d6332c7aac8905defe8683d000635837d2e8c752',
+  },
+  'linux-appimage': {
+    name: 'OpenROM-v5.3.0_Linux_x86_64.AppImage',
+    size: 42113528,
+    sha: 'c053e5357da815e05c4a29fb7a8ecc0ab43e0046ef519f60f15f6b7a940faaad',
+  },
+  'linux-appimage-arm64': {
+    name: 'OpenROM-v5.3.0_Linux_arm64.AppImage',
+    size: 42027528,
+    sha: '203d87b967e71fb0bac2e1a77ed5f2235ac48b4c32a2b20d39edd7218f180c1d',
+  },
+  'linux-core': {
+    name: 'OpenROM-Core-v5.3.0_Linux_x86_64.zip',
+    size: 1628234,
+    sha: '62c2e3bfc167ee941525ecdd0ef66e631f4c35501db19de2fb6155a592102df6',
+  },
+  'linux-core-arm64': {
+    name: 'OpenROM-Core-v5.3.0_Linux_arm64.zip',
+    size: 1507831,
+    sha: 'f94dfbad4ceedb59eb3f58da57eb36e5d3ffad9f350441868544a8773a46ef33',
+  },
+  'macos-arm64': {
+    name: 'OpenROM-v5.3.0_macOS_arm64.dmg',
+    size: 37031408,
+    sha: 'e97cd834a84ab2646e66aed1584118f3265287acc9e0fd8f58d1a0d6ce457188',
+  },
+  'macos-x86_64': {
+    name: 'OpenROM-v5.3.0_macOS_x86_64.dmg',
+    size: 24297395,
+    sha: '19c50970c0086fae08fa37334d72172b5bba3307c58e56462b0396e66f49d887',
+  },
+  'macos-core-arm64': {
+    name: 'OpenROM-Core-v5.3.0_macOS_arm64.zip',
+    size: 5803718,
+    sha: '68455e0d7bc2108c1da70054c80b48fa491e69762521aac8c47e05c269a95db3',
+  },
+  'macos-core-x86_64': {
+    name: 'OpenROM-Core-v5.3.0_macOS_x86_64.zip',
+    size: 5792630,
+    sha: '4a598c70928dd55b34ca989ae4eba6225dbe30bc3c16ccfdc017f6aeb45713d8',
+  },
+} as const;
+
+type AssetTarget = keyof typeof assets;
+
+const formatBytes = (bytes: number) => {
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(value >= 10 || unit === 0 ? 0 : 1)} ${units[unit]}`;
+};
+
+const assetHref = (target: AssetTarget) => `${STORE_DL}/${target}`;
+
+const windowsCards: Array<{ target: AssetTarget; title: string; detail: string }> = [
+  { target: 'windows-msix', title: 'MSIX package', detail: 'Windows 10 2004+ · Microsoft Store package format' },
+  { target: 'windows-setup', title: 'Setup executable', detail: 'Windows 7 SP1 through Windows 11 · NSIS installer' },
+  { target: 'windows-portable', title: 'Portable ZIP', detail: 'Windows 7 SP1 through Windows 11 · no install, no registry' },
+  { target: 'windows-core', title: 'Core CLI', detail: 'Windows x86_64 · headless openrom.exe' },
+];
+
+const linuxCards: Array<{ target: AssetTarget; title: string; detail: string }> = [
+  { target: 'flatpak', title: 'Flatpak bundle', detail: 'Software Center install · pulls the org.kde.Platform 5.14 runtime' },
+  { target: 'linux-appimage', title: 'AppImage · x86_64', detail: 'Portable Linux build · no install step' },
+  { target: 'linux-appimage-arm64', title: 'AppImage · arm64', detail: 'Raspberry Pi, ARM laptops and handhelds' },
+  { target: 'linux-core', title: 'Core CLI · x86_64', detail: 'Headless openrom binary for servers and CI' },
+  { target: 'linux-core-arm64', title: 'Core CLI · arm64', detail: 'Headless openrom binary for ARM Linux' },
+];
+
+const macosCards: Array<{ target: AssetTarget; title: string; detail: string }> = [
+  { target: 'macos-arm64', title: 'DMG · Apple Silicon', detail: 'M1, M2, M3 and M4 Macs' },
+  { target: 'macos-x86_64', title: 'DMG · Intel', detail: 'Intel-based Macs' },
+  { target: 'macos-core-arm64', title: 'Core CLI · Apple Silicon', detail: 'Headless openrom binary' },
+  { target: 'macos-core-x86_64', title: 'Core CLI · Intel', detail: 'Headless openrom binary' },
+];
+
+const allAssets = Object.entries(assets).map(([target, asset]) => ({
+  target: target as AssetTarget,
+  ...asset,
+}));
+
+const softwareJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'OpenROM',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Windows 7, Windows 10, Windows 11, Linux, macOS',
+  softwareVersion: version,
+  description: SITE.description,
+  url: SITE.download,
+  downloadUrl: SITE.download,
+  installUrl: SITE.microsoftStore,
+  softwareHelp: SITE.docs,
+  sameAs: [SITE.github, SITE.microsoftStore],
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+---
+
+<Layout
+  title={`Download OpenROM ${version} — Windows, Linux & macOS`}
+  description={`Download OpenROM ${version} for Windows 7 SP1–11, Linux and macOS. Microsoft Store, MSIX, Setup.exe, portable ZIP, Flatpak, AppImage, DMG, Core CLI, SHA-256 checksums and live release metadata.`}
+  image={SITE.ogImage}
+  keywords="Download OpenROM, OpenROM Windows, OpenROM Linux, OpenROM macOS, Microsoft Store OpenROM, ISO to CHD, RVZ converter, ROM patcher, MAME CHD auditor"
+>
+  <section class="download-hero ambient">
+    <div class="shell">
+      <p class="eyebrow"><span class="dot"></span> Official builds · verified checksums</p>
+      <h1>Download <span class="gradient-text">OpenROM {version}</span></h1>
+      <p class="hero-lede">
+        Windows 7 SP1 through Windows 11, Linux and macOS. Every installer and CLI archive comes
+        from the same release and includes a SHA-256 digest. The Microsoft Store package is signed
+        and updates automatically.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={SITE.microsoftStore} rel="noopener">
+          <Icon name="store" size={18} />
+          Get it from Microsoft Store
+        </a>
+        <a class="btn btn-secondary" href={assetHref('windows-setup')}>
+          <Icon name="download" size={18} />
+          Windows Setup.exe
+        </a>
+        <a class="btn btn-ghost" href={SITE.releases} rel="noopener">
+          Release notes
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+
+      <div class="release-strip">
+        <div>
+          <span class="strip-label">Latest stable</span>
+          <strong data-release-version>v{version}</strong>
+        </div>
+        <div>
+          <span class="strip-label">Published</span>
+          <strong data-release-date>2026-12-31</strong>
+        </div>
+        <div>
+          <span class="strip-label">License</span>
+          <strong>GPL-3.0 · free</strong>
+        </div>
+        <p data-release-status>Live release metadata loads from GitHub. Static fallback: v{version}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="download-section">
+    <div class="shell">
+      <div class="store-feature">
+        <div>
+          <span class="section-kicker">Recommended on Windows 10/11</span>
+          <h2>Microsoft Store</h2>
+          <p>
+            Install the signed package with automatic updates. The Store build requires Windows 10
+            version 2004 (build 19041) or newer. Windows 7 SP1 and 8.1 users should use the Setup
+            executable or portable ZIP below.
+          </p>
+        </div>
+        <a class="store-badge" href={SITE.microsoftStore} rel="noopener">
+          <Icon name="store" size={28} />
+          <span>
+            <small>GET IT FROM</small>
+            Microsoft Store
+          </span>
+        </a>
+      </div>
+
+      <div class="platform-block" id="windows">
+        <header class="platform-head">
+          <span class="platform-icon"><Icon name="windows" size={24} /></span>
+          <div>
+            <h2>Windows</h2>
+            <p>Microsoft Store, MSIX, Setup.exe, portable ZIP and the headless Core CLI.</p>
+          </div>
+        </header>
+
+        <div class="command-grid">
+          <div class="command-card">
+            <span class="command-label">Winget</span>
+            <code>winget install M5Dev.OpenROM</code>
+            <button type="button" data-copy="winget install M5Dev.OpenROM" aria-label="Copy Winget command">
+              <Icon name="copy" size={15} /> Copy
+            </button>
+          </div>
+          <div class="command-card">
+            <span class="command-label">Chocolatey</span>
+            <code>choco install openrom</code>
+            <button type="button" data-copy="choco install openrom" aria-label="Copy Chocolatey command">
+              <Icon name="copy" size={15} /> Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="asset-grid">
+          {windowsCards.map((card) => (
+            <a class="asset-card" href={assetHref(card.target)} data-asset-target={card.target}>
+              <span class="asset-icon"><Icon name="download" size={21} /></span>
+              <span class="asset-copy">
+                <strong>{card.title}</strong>
+                <span>{card.detail}</span>
+                <span class="asset-meta">
+                  <span data-size>{formatBytes(assets[card.target].size)}</span>
+                  <span class="dot-sep">·</span>
+                  <span>SHA-256</span>
+                </span>
+                <code class="asset-sha" data-sha>{assets[card.target].sha}</code>
+              </span>
+              <Icon name="arrow-right" size={16} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="platform-block" id="linux">
+        <header class="platform-head">
+          <span class="platform-icon"><Icon name="terminal" size={24} /></span>
+          <div>
+            <h2>Linux</h2>
+            <p>Flatpak for Software Center installs, AppImage for portability, and Core CLI archives.</p>
+          </div>
+        </header>
+
+        <div class="callout">
+          <div>
+            <strong>Flatpak · one-click Software Center install</strong>
+            <p>
+              Download the bundle, then open it from your browser downloads. GNOME Software or KDE
+              Discover installs it and fetches the matching <code>org.kde.Platform</code> 5.14 runtime.
+            </p>
+          </div>
+          <a class="btn btn-primary" href={assetHref('flatpak')}>Download Flatpak</a>
+        </div>
+
+        <div class="command-card wide">
+          <span class="command-label">Terminal fallback</span>
+          <code>curl -L -o OpenROM.flatpak {assetHref('flatpak')} &amp;&amp; flatpak install --user OpenROM.flatpak</code>
+          <button
+            type="button"
+            data-copy={`curl -L -o OpenROM.flatpak ${assetHref('flatpak')} && flatpak install --user OpenROM.flatpak`}
+            aria-label="Copy Flatpak install command"
+          >
+            <Icon name="copy" size={15} /> Copy
+          </button>
+        </div>
+
+        <div class="asset-grid">
+          {linuxCards.map((card) => (
+            <a class="asset-card" href={assetHref(card.target)} data-asset-target={card.target}>
+              <span class="asset-icon"><Icon name="terminal" size={21} /></span>
+              <span class="asset-copy">
+                <strong>{card.title}</strong>
+                <span>{card.detail}</span>
+                <span class="asset-meta">
+                  <span data-size>{formatBytes(assets[card.target].size)}</span>
+                  <span class="dot-sep">·</span>
+                  <span>SHA-256</span>
+                </span>
+                <code class="asset-sha" data-sha>{assets[card.target].sha}</code>
+              </span>
+              <Icon name="arrow-right" size={16} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="platform-block" id="macos">
+        <header class="platform-head">
+          <span class="platform-icon"><Icon name="apple" size={24} /></span>
+          <div>
+            <h2>macOS</h2>
+            <p>Homebrew cask, native DMGs for Apple Silicon and Intel, plus Core CLI archives.</p>
+          </div>
+        </header>
+
+        <div class="command-card wide">
+          <span class="command-label">Homebrew</span>
+          <code>brew tap OpenROMs/tap &amp;&amp; brew install --cask openrom</code>
+          <button
+            type="button"
+            data-copy="brew tap OpenROMs/tap && brew install --cask openrom"
+            aria-label="Copy Homebrew install commands"
+          >
+            <Icon name="copy" size={15} /> Copy
+          </button>
+        </div>
+
+        <div class="asset-grid">
+          {macosCards.map((card) => (
+            <a class="asset-card" href={assetHref(card.target)} data-asset-target={card.target}>
+              <span class="asset-icon"><Icon name="apple" size={21} /></span>
+              <span class="asset-copy">
+                <strong>{card.title}</strong>
+                <span>{card.detail}</span>
+                <span class="asset-meta">
+                  <span data-size>{formatBytes(assets[card.target].size)}</span>
+                  <span class="dot-sep">·</span>
+                  <span>SHA-256</span>
+                </span>
+                <code class="asset-sha" data-sha>{assets[card.target].sha}</code>
+              </span>
+              <Icon name="arrow-right" size={16} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="checksums" id="checksums">
+        <header class="section-head">
+          <p class="section-kicker">Verify your download</p>
+          <h2>SHA-256 checksums</h2>
+          <p class="section-lede">
+            Compare the digest after downloading. The values below refresh from the live GitHub
+            release when the page loads; the static v{version} values are the fallback.
+          </p>
+        </header>
+
+        <div class="checksum-table">
+          {allAssets.map((asset) => (
+            <div class="checksum-row" data-checksum-target={asset.target}>
+              <div>
+                <strong>{asset.name}</strong>
+                <span data-size>{formatBytes(asset.size)}</span>
+              </div>
+              <code data-sha>{asset.sha}</code>
+              <button type="button" data-copy={asset.sha} aria-label={`Copy SHA-256 for ${asset.name}`}>
+                <Icon name="copy" size={14} /> Copy
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />
+</Layout>
+
+<script>
+  const patterns = {
+    'windows-msix': /^OpenROM-v.+-x64\.msix$/,
+    'windows-setup': /^OpenROM-v.+-Setup\.exe$/,
+    'windows-portable': /^OpenROM-v.+_Windows_Portable\.zip$/,
+    'windows-core': /^OpenROM-Core-v.+_Windows_x86_64\.zip$/,
+    flatpak: /^OpenROM-v.+\.flatpak$/,
+    'linux-appimage': /^OpenROM-v.+_Linux_x86_64\.AppImage$/,
+    'linux-appimage-arm64': /^OpenROM-v.+_Linux_arm64\.AppImage$/,
+    'linux-core': /^OpenROM-Core-v.+_Linux_x86_64\.zip$/,
+    'linux-core-arm64': /^OpenROM-Core-v.+_Linux_arm64\.zip$/,
+    'macos-arm64': /^OpenROM-v.+_macOS_arm64\.dmg$/,
+    'macos-x86_64': /^OpenROM-v.+_macOS_x86_64\.dmg$/,
+    'macos-core-arm64': /^OpenROM-Core-v.+_macOS_arm64\.zip$/,
+    'macos-core-x86_64': /^OpenROM-Core-v.+_macOS_x86_64\.zip$/,
+  };
+
+  const formatBytes = (bytes: number) => {
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let value = bytes;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit += 1;
+    }
+    return `${value.toFixed(value >= 10 || unit === 0 ? 0 : 1)} ${units[unit]}`;
+  };
+
+  const releaseDate = (iso: string) => {
+    if (!iso) return '2026-12-31';
+    return new Date(iso).toISOString().slice(0, 10);
+  };
+
+  document.addEventListener('click', async (event) => {
+    const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-copy]');
+    if (!trigger) return;
+    try {
+      await navigator.clipboard.writeText(trigger.dataset.copy ?? '');
+      const original = trigger.innerHTML;
+      trigger.innerHTML = '<span class="copied">Copied</span>';
+      setTimeout(() => (trigger.innerHTML = original), 1200);
+    } catch {
+      /* clipboard unavailable */
+    }
+  });
+
+  (async () => {
+    const status = document.querySelector('[data-release-status]');
+    try {
+      const response = await fetch('https://api.github.com/repos/M5Devs/OpenROM/releases/latest', {
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (!response.ok) throw new Error(`GitHub API ${response.status}`);
+      const release = await response.json();
+      const liveVersion = release.tag_name.replace(/^v/, '');
+      document.querySelectorAll('[data-release-version]').forEach((node) => {
+        node.textContent = `v${liveVersion}`;
+      });
+      document.querySelectorAll('[data-release-date]').forEach((node) => {
+        node.textContent = releaseDate(release.published_at);
+      });
+      if (status) status.textContent = `Live release metadata: v${liveVersion}. Buttons always resolve the newest asset.`;
+
+      for (const [target, pattern] of Object.entries(patterns)) {
+        const asset = (release.assets || []).find((entry: { name: string; size: number; digest?: string }) => pattern.test(entry.name));
+        if (!asset) continue;
+        const digest = (asset.digest || '').replace(/^sha256:/, '');
+        document.querySelectorAll(`[data-asset-target="${target}"], [data-checksum-target="${target}"]`).forEach((card) => {
+          card.querySelectorAll('[data-size]').forEach((node) => {
+            node.textContent = formatBytes(asset.size);
+          });
+          card.querySelectorAll('[data-sha]').forEach((node) => {
+            if (digest) node.textContent = digest;
+          });
+        });
+      }
+    } catch (error) {
+      if (status) status.textContent = 'Live release metadata unavailable — showing the verified v5.3.0 fallback values.';
+    }
+  })();
+</script>
+
+<style>
+  .download-hero {
+    padding-block: 4.5rem 2rem;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.76rem;
+    color: var(--text-dim);
+    background: rgba(16, 16, 25, 0.72);
+  }
+
+  .download-hero h1 {
+    margin-top: 1.3rem;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    max-width: 18ch;
+  }
+
+  .hero-lede {
+    margin-top: 1.2rem;
+    max-width: 46rem;
+    font-size: 1.04rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.8rem;
+  }
+
+  .release-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: rgba(14, 14, 23, 0.8);
+  }
+
+  .release-strip > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .release-strip strong {
+    color: #fff;
+  }
+
+  .strip-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .release-strip p {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .download-section {
+    padding-block: 2rem 0;
+  }
+
+  .store-feature {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(0, 212, 255, 0.28);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(30rem 12rem at 0% 0%, rgba(0, 212, 255, 0.15), transparent 70%),
+      linear-gradient(180deg, rgba(18, 24, 38, 0.95), rgba(11, 11, 18, 0.95));
+  }
+
+  .section-kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  .store-feature h2 {
+    margin-top: 0.45rem;
+    font-size: 1.6rem;
+  }
+
+  .store-feature p {
+    margin-top: 0.55rem;
+    max-width: 46rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+  }
+
+  .store-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 3.15rem;
+    padding: 0.55rem 1rem;
+    border-radius: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #050509;
+    color: #fff;
+  }
+
+  .store-badge:hover {
+    border-color: rgba(0, 212, 255, 0.55);
+  }
+
+  .store-badge span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .store-badge small {
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    color: #b9c4d6;
+    font-weight: 500;
+  }
+
+  .platform-block {
+    margin-top: 3.5rem;
+  }
+
+  .platform-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .platform-icon {
+    display: grid;
+    place-items: center;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.04);
+    color: #9be9ff;
+  }
+
+  .platform-head h2 {
+    font-size: 1.55rem;
+  }
+
+  .platform-head p {
+    margin-top: 0.2rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .command-grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .command-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 0.8rem;
+    background: #08080d;
+  }
+
+  .command-card.wide {
+    margin-bottom: 0.9rem;
+  }
+
+  .command-label {
+    grid-column: 1 / -1;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .command-card code {
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    color: #cfe9ff;
+  }
+
+  .command-card button,
+  .checksum-row button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.45rem;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  .command-card button:hover,
+  .checksum-row button:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+    padding: 1.15rem;
+    border: 1px solid rgba(110, 231, 160, 0.25);
+    border-radius: 0.8rem;
+    background: rgba(110, 231, 160, 0.05);
+  }
+
+  .callout p {
+    margin-top: 0.3rem;
+    max-width: 48rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  .asset-grid {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+
+  .asset-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.85rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.85rem;
+    background: rgba(18, 18, 28, 0.62);
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+
+  .asset-card:hover {
+    border-color: rgba(0, 212, 255, 0.4);
+    background: rgba(22, 22, 34, 0.82);
+  }
+
+  .asset-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.04);
+    color: #9be9ff;
+  }
+
+  .asset-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+
+  .asset-copy strong {
+    color: #fff;
+    font-size: 0.96rem;
+  }
+
+  .asset-copy > span {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .asset-meta {
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .dot-sep {
+    margin-inline: 0.3rem;
+    color: var(--muted);
+  }
+
+  .asset-sha {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-top: 0.2rem;
+    font-size: 0.68rem;
+    color: #8ea4c8;
+  }
+
+  .checksums {
+    margin-top: 4rem;
+  }
+
+  .section-head {
+    max-width: 48rem;
+  }
+
+  .section-head h2 {
+    margin-top: 0.55rem;
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  }
+
+  .section-lede {
+    margin-top: 0.7rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--text-dim);
+  }
+
+  .checksum-table {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .checksum-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: rgba(12, 12, 20, 0.7);
+  }
+
+  .checksum-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .checksum-row strong {
+    font-size: 0.78rem;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .checksum-row span {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .checksum-row code {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.68rem;
+    color: #8ea4c8;
+  }
+
+  .copied {
+    color: #8af0b4;
+  }
+
+  @media (min-width: 760px) {
+    .command-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .asset-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .asset-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .release-strip {
+      grid-template-columns: 1fr;
+    }
+
+    .checksum-row {
+      grid-template-columns: 1fr auto;
+    }
+
+    .checksum-row code {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

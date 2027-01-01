@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { INSTALL_OPTIONS } from '../lib/site';
+import { INSTALL_OPTIONS, SITE } from '../lib/site';
 ---
 
 <section class="install" id="install">
@@ -13,6 +13,31 @@ import { INSTALL_OPTIONS } from '../lib/site';
         checksums. Prefer a portable build? The ZIP and AppImage need no installer at all.
       </p>
     </header>
+
+    <div class="store-cta">
+      <div class="store-copy">
+        <span class="platform">Microsoft Store · Windows 10/11</span>
+        <strong>Get OpenROM from the Microsoft Store</strong>
+        <p>
+          Signed by Microsoft, installed in one click and updated automatically. Prefer a
+          portable build or Windows 7 SP1? Every installer, ZIP, AppImage and CLI archive is on
+          the download page.
+        </p>
+      </div>
+      <div class="store-actions">
+        <a class="store-badge" href={SITE.microsoftStore} rel="noopener">
+          <Icon name="store" size={24} />
+          <span>
+            <small>GET IT FROM</small>
+            Microsoft Store
+          </span>
+        </a>
+        <a class="install-link" href={SITE.download}>
+          All download options
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
+    </div>
 
     <div class="install-panel">
       {
@@ -96,8 +121,89 @@ import { INSTALL_OPTIONS } from '../lib/site';
     font-size: 1rem;
   }
 
-  .install-panel {
+  .store-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
     margin-top: 2.5rem;
+    padding: 1.4rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(0, 212, 255, 0.28);
+    background:
+      radial-gradient(28rem 10rem at 0% 0%, rgba(0, 212, 255, 0.14), transparent 70%),
+      linear-gradient(180deg, rgba(18, 24, 38, 0.95), rgba(11, 11, 18, 0.95));
+  }
+
+  .store-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 38rem;
+  }
+
+  .store-copy .platform {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9be9ff;
+  }
+
+  .store-copy strong {
+    font-size: 1.08rem;
+    color: #fff;
+  }
+
+  .store-copy p {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  .store-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .store-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 3.15rem;
+    padding: 0.55rem 1rem;
+    border-radius: 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: #050509;
+    color: #fff;
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+
+  .store-badge:hover {
+    border-color: rgba(0, 212, 255, 0.55);
+    transform: translateY(-1px);
+  }
+
+  .store-badge span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.12;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .store-badge small {
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    color: #b9c4d6;
+    font-weight: 500;
+  }
+
+  .install-panel {
+    margin-top: 1.5rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background: linear-gradient(180deg, rgba(22, 22, 34, 0.9), rgba(12, 12, 20, 0.9));

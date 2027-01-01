@@ -3,28 +3,58 @@ import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import Features from '../components/Features.astro';
 import Install from '../components/Install.astro';
+import Faq from '../components/Faq.astro';
 import Icon from '../components/Icon.astro';
-import { SITE } from '../lib/site';
+import { FAQ, SITE } from '../lib/site';
 
-const structuredData = {
+const softwareApplication = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: 'OpenROM',
+  alternateName: 'OpenROM Retro Gaming Toolkit',
   applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Windows, macOS, Linux',
+  applicationSubCategory: 'ROM management and disc image conversion',
+  operatingSystem: 'Windows 7, Windows 10, Windows 11, Linux, macOS',
+  softwareVersion: SITE.latestVersion,
   description: SITE.description,
   url: SITE.url,
   downloadUrl: SITE.download,
+  installUrl: SITE.microsoftStore,
   softwareHelp: SITE.docs,
+  screenshot: new URL(SITE.ogImage, SITE.url).href,
   license: 'https://github.com/M5Devs/OpenROM/blob/main/LICENSE',
+  sameAs: [SITE.github, SITE.microsoftStore],
+  keywords:
+    'OpenROM, chdman GUI, ISO to CHD, RVZ converter, ROM patcher, MAME CHD auditor, CSO, ZSO, BIN CUE, retro gaming toolkit',
+  featureList: [
+    'ISO, BIN/CUE and GDI to CHD conversion',
+    'GameCube and Wii RVZ conversion',
+    'CSO and ZSO compression',
+    '11 ROM patch formats',
+    'MAME and CHD auditing',
+    'Watch folder and 1G1R library management',
+  ],
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
+
+const faqPage = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+
+const structuredData = [softwareApplication, faqPage];
 ---
 
 <Layout>
   <Hero />
   <Features />
   <Install />
+  <Faq />
 
   <section class="closing">
     <div class="shell">

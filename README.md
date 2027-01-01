@@ -9,7 +9,7 @@ It is the front door of the OpenROM ecosystem and links to the two sites that ca
 | --- | --- |
 | Marketplace | <https://store.openrom.dpdns.org/> |
 | Documentation | <https://docs.openrom.dpdns.org/> |
-| Downloads | <https://store.openrom.dpdns.org/download> |
+| Downloads | <https://openrom.dpdns.org/download> |
 
 ## Development
 
@@ -32,6 +32,7 @@ src/
   layouts/Layout.astro   <head> metadata, fonts, skip link
   lib/site.ts            Links, feature copy, install commands (single source of truth)
   pages/index.astro      Landing page
+  pages/download.astro   Full download matrix with live release metadata
   pages/404.astro        ROMeo-themed not-found page
   styles/global.css      Design tokens and shared primitives
 public/

@@ -4,14 +4,17 @@ export const SITE = {
   name: 'OpenROM',
   tagline: 'Universal Retro Gaming Toolkit',
   description:
-    'OpenROM converts, patches, audits and organises ROM libraries — offline, private and cross-platform. One toolkit for every retro gaming job.',
+    'OpenROM is a free, offline toolkit for ISO to CHD conversion, RVZ, CSO and ZSO compression, 11 ROM patch formats and MAME CHD auditing on Windows, macOS and Linux.',
   url: 'https://openrom.dpdns.org',
   github: 'https://github.com/M5Devs/OpenROM',
   discord: 'https://discord.gg/FYEjpcFYXc',
   docs: 'https://docs.openrom.dpdns.org/',
   marketplace: 'https://store.openrom.dpdns.org/',
-  download: 'https://store.openrom.dpdns.org/download',
+  download: 'https://openrom.dpdns.org/download',
   releases: 'https://github.com/M5Devs/OpenROM/releases/latest',
+  microsoftStore: 'https://apps.microsoft.com/detail/9MTFN564P8J3',
+  latestVersion: '5.3.0',
+  ogImage: '/images/openrom-converter-1920x1080.png',
 } as const;
 
 /** Store redirects resolve the newest release asset at request time. */
@@ -36,6 +39,39 @@ export const NAV_LINKS = [
   { label: 'Download', href: SITE.download, external: true },
 ] as const;
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const FAQ: FaqItem[] = [
+  {
+    question: 'What is OpenROM?',
+    answer:
+      'OpenROM is a free, open-source retro gaming toolkit that converts disc images, applies ROM patches, compresses and audits libraries, and manages MAME/CHD collections from one desktop app or CLI.',
+  },
+  {
+    question: 'Can OpenROM convert ISO to CHD or RVZ?',
+    answer:
+      'Yes. OpenROM converts ISO, BIN/CUE, GDI and other disc images to CHD with chdman, and converts GameCube and Wii images to RVZ. It also supports CSO, ZSO, WBFS, WIA and other formats.',
+  },
+  {
+    question: 'Does OpenROM work offline?',
+    answer:
+      'Yes. Conversion, patching, auditing, hashing and renaming run locally. Online features such as RetroAchievements and Hasheous are optional and never required for core jobs.',
+  },
+  {
+    question: 'Which Windows versions are supported?',
+    answer:
+      'The Setup executable and portable ZIP support Windows 7 SP1 through Windows 11. The Microsoft Store MSIX package requires Windows 10 version 2004 (build 19041) or newer.',
+  },
+  {
+    question: 'Where can I download OpenROM?',
+    answer:
+      'Download every build from the official OpenROM download page or install the signed package from the Microsoft Store. Windows users can also run winget install M5Dev.OpenROM.',
+  },
+];
+
 export type IconName =
   | 'convert'
   | 'patch'
@@ -49,6 +85,8 @@ export type IconName =
   | 'github'
   | 'book'
   | 'store'
+  | 'windows'
+  | 'apple'
   | 'copy'
   | 'check'
   | 'discord'
@@ -123,7 +161,7 @@ export const INSTALL_OPTIONS: InstallOption[] = [
     platform: 'Windows',
     label: 'Winget',
     command: 'winget install M5Dev.OpenROM',
-    note: 'NSIS installer, upgrades in place with winget upgrade. An unsigned MSIX is also available for Store submission.',
+    note: 'NSIS installer, upgrades in place with winget upgrade. The signed Microsoft Store package and an unsigned MSIX for sideloading are also available.',
     href: DOWNLOADS.windowsPortable,
     linkLabel: 'Portable ZIP',
   },
